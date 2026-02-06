@@ -74,6 +74,31 @@ Host networking:
 
 ---
 
+## Docker + gVisor (runsc as default runtime)
+
+If you want Docker to use gVisor by default, run:
+
+```bash
+./setup_docker_gvisor.sh
+```
+
+Verify:
+```bash
+sudo docker info --format '{{.DefaultRuntime}}'
+```
+
+Example container:
+```bash
+sudo docker run --rm alpine:3.21 uname -a
+```
+
+To override and use runc:
+```bash
+sudo docker run --rm --runtime=runc alpine:3.21 uname -a
+```
+
+---
+
 ## Notes
 
 - The sandbox netns is runtime state (`/var/run/netns/runsc0`).
