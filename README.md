@@ -87,6 +87,11 @@ Verify:
 sudo docker info --format '{{.DefaultRuntime}}'
 ```
 
+Run Docker without sudo (requires re-login):
+```bash
+sudo usermod -aG docker "$USER"
+```
+
 Example container:
 ```bash
 sudo docker run --rm alpine:3.21 uname -a

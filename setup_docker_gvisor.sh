@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: setup_docker_gvisor.sh [--skip-install] [--runtime-path PATH]
+Usage: setup_docker_gvisor.sh [--skip-install] [--runtime-path PATH] [--add-user USER]
 
 Installs Docker (Ubuntu/Debian via apt) and configures it to use gVisor
 runsc as the default runtime.
@@ -11,11 +11,13 @@ runsc as the default runtime.
 Options:
   --skip-install      Do not install Docker packages
   --runtime-path PATH Path to runsc (default: /usr/local/bin/runsc)
+  --add-user USER     Add USER to docker group (enables non-sudo docker)
 EOF
 }
 
 SKIP_INSTALL=0
 RUNTIME_PATH="/usr/local/bin/runsc"
+ADD_USER=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -25,6 +27,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --runtime-path)
       RUNTIME_PATH="$2"
+      shift 2
+      ;;
+    --add-user)
+      ADD_USER="$2"
       shift 2
       ;;
     -h|--help)
@@ -86,6 +92,11 @@ EOF"
 
 $SUDO systemctl enable --now docker
 $SUDO systemctl restart docker
+
+if [[ -n "$ADD_USER" ]]; then
+  $SUDO usermod -aG docker "$ADD_USER"
+  echo "Added $ADD_USER to docker group. Log out/in for it to take effect."
+fi
 
 echo "Docker configured with default runtime: runsc"
 echo "Verify: sudo docker info --format '{{.DefaultRuntime}}'"
