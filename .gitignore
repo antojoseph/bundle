@@ -1,0 +1,7 @@
+rootfs/
+rootfs.old/
+bundle/
+tmpfs/
+proc/
+sysfs/
+*.log
